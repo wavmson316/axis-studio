@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AXIS三维数据中心</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="/lucide/dist/umd/lucide.min.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/three/build/three.module.js",
+          "three/addons/": "/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="window">
+      <header class="titlebar">
+        <div class="brand">
+          <svg viewBox="0 0 40 32" aria-hidden="true">
+            <path fill="#ff982f" d="M1 30 16 2h7L8 30Z" />
+            <path fill="#ffcc89" d="M24 4 39 30h-8L20 11Z" />
+            <path fill="#e57824" d="m11 30 6-11h8l3 6H20l-2 5Z" />
+          </svg>
+          <strong>AXIS</strong><span>三维数据中心</span>
+        </div>
+        <label class="project"
+          ><i data-lucide="folder-open"></i
+          ><select id="projects" aria-label="车型项目"></select
+        ></label>
+        <label class="searchbox"
+          ><i data-lucide="search"></i
+          ><input
+            type="search"
+            id="search"
+            aria-label="搜索零件"
+            placeholder="搜索零件名称或编号"
+          /><kbd>Ctrl K</kbd></label
+        >
+        <div class="drag-space"></div>
+        <button id="language"></button>
+        <button id="health" title="数据健康" aria-label="数据健康">
+          <i data-lucide="activity"></i><span>数据健康</span>
+        </button>
+        <button id="activity" title="审计记录" aria-label="审计记录">
+          <i data-lucide="scroll-text"></i><span>审计记录</span>
+        </button>
+        <button id="help" title="帮助中心" aria-label="帮助中心">
+          <i data-lucide="circle-help"></i>
+        </button>
+        <button id="account" title="当前账号" aria-label="当前账号">
+          <i data-lucide="user-round"></i><span id="accountName">账号</span>
+        </button>
+        <button id="settings" title="设置" aria-label="设置">
+          <i data-lucide="settings"></i>
+        </button>
+        <button class="primary" id="publish">
+          <i data-lucide="plus"></i>提交零件
+        </button>
+      </header>
+      <nav class="ribbon" aria-label="工作区">
+        <button class="active" data-nav="workbench">
+          <i data-lucide="layout-dashboard"></i>工作台
+        </button>
+        <button data-nav="assembly">
+          <i data-lucide="boxes"></i>装配管理
+        </button>
+        <button data-nav="history">
+          <i data-lucide="history"></i>版本历史
+        </button>
+        <button data-nav="review">
+          <i data-lucide="clipboard-check"></i>评审与发布
+        </button>
+        <button id="teamInbox">
+          <i data-lucide="inbox"></i>我的待办<span id="inboxCount"></span>
+        </button>
+        <button id="teamDeliveries">
+          <i data-lucide="package-check"></i>交付中心
+        </button>
+        <button id="snaps">
+          <i data-lucide="camera"></i>整车快照<span id="snapCount"></span>
+        </button>
+      </nav>
+      <main>
+        <aside class="left" id="sidebar">
+          <section class="tree">
+            <div class="pane-title">
+              项目结构
+              <button id="expandTree" title="展开全部版本" aria-label="展开全部版本"><i data-lucide="square-plus"></i></button>
+              <button id="collapseTree" title="折叠到总成" aria-label="折叠到总成"><i data-lucide="square-minus"></i></button>
+              <button id="recycleBin" title="回收站" aria-label="回收站"><i data-lucide="trash-2"></i></button><button
+                id="newPart"
+                title="提交零件"
+                aria-label="提交零件"
+              >
+                <i data-lucide="plus"></i>
+              </button>
+            </div>
+            <select id="groups" aria-label="筛选总成"></select>
+            <select id="variants" aria-label="筛选适用配置"></select>
+            <nav id="tabs" aria-label="数据分类"></nav>
+            <div class="quick">
+              <span id="count"></span
+              ><button id="all" title="勾选当前列表中的最新已发布版本">全选</button
+              ><button id="clear" title="移除全部装配项">清空</button>
+            </div>
+          </section>
+          <div id="list" class="parts"></div>
+        </aside>
+        <section class="center">
+          <div class="command">
+            <button
+              id="toggleLeft"
+              aria-controls="sidebar"
+              aria-expanded="true"
+              title="项目结构"
+              aria-label="项目结构"
+            >
+              <i data-lucide="panel-left"></i>
+            </button>
+            <h1>整车装配</h1>
+            <em></em>
+            <button id="latest" title="载入最新提交，包括未发布版本">
+              <i data-lucide="refresh-cw"></i>最新提交
+            </button>
+            <button id="released" title="只装配每个零件最近的已发布版本">
+              最新已发布
+            </button>
+            <button id="save"><i data-lucide="camera"></i>保存快照</button>
+            <button id="pack"><i data-lucide="download"></i>下载组合</button>
+            <button id="exportSelected" disabled title="请先选择零件">
+              <i data-lucide="file-output"></i>导出选中
+            </button>
+            <button
+              id="toggleRight"
+              aria-controls="details"
+              aria-expanded="true"
+              title="属性与文件"
+              aria-label="属性与文件"
+            >
+              <i data-lucide="panel-right"></i>
+            </button>
+          </div>
+          <div class="toolbar">
+            <button id="wholeView" title="整车视图" aria-label="整车视图">
+              <i data-lucide="car-front"></i><span>整车视图</span>
+            </button>
+            <button id="pick" title="选择零件" aria-label="选择零件">
+              <i data-lucide="mouse-pointer-2"></i><span>选择零件</span>
+            </button>
+            <button id="isolate" title="隔离" aria-label="隔离">
+              <i data-lucide="box"></i><span>隔离</span>
+            </button>
+            <button id="hide" title="隐藏" aria-label="隐藏">
+              <i data-lucide="eye-off"></i><span>隐藏</span>
+            </button>
+            <button id="fit" title="适应窗口" aria-label="适应窗口">
+              <i data-lucide="scan"></i><span>适应窗口</span>
+            </button>
+            <button id="grid" title="切换视口网格" aria-label="切换视口网格" aria-pressed="true">
+              <i data-lucide="grid-3x3"></i><span>网格</span>
+            </button>
+            <button id="edges" title="显示结构线 (E)" aria-label="显示结构线" aria-pressed="false">
+              <i data-lucide="scan-line"></i><span>结构线</span>
+            </button>
+            <div class="divider"></div>
+            <button
+              id="section"
+              title="剖切 (S)"
+              aria-label="剖切"
+              aria-pressed="false"
+              aria-controls="sliceBar"
+            >
+              <i data-lucide="slice"></i><span>剖切</span>
+            </button>
+            <button id="zebra" title="斑马线" aria-label="斑马线">
+              <i data-lucide="blinds"></i><span>斑马线</span>
+            </button>
+            <button id="measure" title="测量" aria-label="测量">
+              <i data-lucide="ruler"></i><span>测量</span>
+            </button>
+            <em></em>
+            <label
+              ><span>显示</span
+              ><select id="shading" aria-label="显示模式">
+                <option value="original">原始着色</option>
+                <option value="clay">素模</option>
+                <option value="wire">三角线框</option>
+                <option value="ghost">半透明</option>
+                <option value="normal">表面法线</option>
+                <option value="zebra">斑马纹</option>
+              </select></label
+            >
+            <label
+              ><span>精度</span
+              ><select id="quality" aria-label="精度">
+                <option value="fast">快速</option>
+                <option value="standard" selected>标准</option>
+                <option value="fine">精细</option>
+              </select></label
+            >
+          </div>
+          <div id="sliceBar" class="analysis-bar" hidden>
+            <div class="switches" aria-label="剖切法向">
+              <button data-normal="X" title="沿 X 轴剖切（YZ 平面）">X</button>
+              <button data-normal="Y" title="沿 Y 轴剖切（XZ 平面）">Y</button>
+              <button data-normal="Z" title="沿 Z 轴剖切（XY 平面）">Z</button>
+              <button data-normal="view" title="让剖面平行于当前屏幕">
+                随视角
+              </button>
+            </div>
+            <div class="switches">
+              <button id="slidePlane" title="拖动双向箭头沿法线平移">
+                <i data-lucide="move-horizontal"></i>平移
+              </button>
+              <button id="turnPlane" title="拖动圆环，绕操作轴中心旋转">
+                <i data-lucide="rotate-3d"></i>旋转
+              </button>
+            </div>
+            <button
+              id="reversePlane"
+              title="交换保留侧，不改变剖面位置"
+              aria-pressed="false"
+            >
+              反向
+            </button>
+            <button id="centerPlane" title="移至当前可见模型的中心">
+              居中
+            </button>
+            <button
+              id="planeGuide"
+              title="显示或隐藏剖面和操作轴"
+              aria-pressed="true"
+            >
+              操作轴
+            </button>
+            <button
+              id="cutLine"
+              title="显示预览网格与剖面的全部交线（含遮挡部分）"
+              aria-pressed="true"
+            >
+              交线
+            </button>
+            <div class="axis-inputs" aria-label="精确旋转剖切面">
+              <span class="axis-caption">旋转</span>
+              <label><b>X</b><input id="rotateX" type="number" value="0" step="1" aria-label="绕 X 轴旋转角度" />°</label>
+              <label><b>Y</b><input id="rotateY" type="number" value="0" step="1" aria-label="绕 Y 轴旋转角度" />°</label>
+              <label><b>Z</b><input id="rotateZ" type="number" value="0" step="1" aria-label="绕 Z 轴旋转角度" />°</label>
+              <button id="applyPlaneRotation" title="按输入角度旋转剖切面"><i data-lucide="rotate-cw"></i>应用</button>
+              <button id="rotate90" title="绕当前轴顺时针旋转 90 度">90°</button>
+              <button id="resetPlaneRotation" title="恢复到当前标准轴向">归零</button>
+            </div>
+            <label class="offset"
+              ><span id="offsetLabel">X</span>
+              <input
+                type="range"
+                id="planeRange"
+                step="any"
+                aria-label="移动剖切面"
+              />
+              <input
+                type="number"
+                id="planePosition"
+                step="any"
+                aria-label="剖面位置（毫米）"
+              />mm
+            </label>
+          </div>
+          <div id="distanceBar" class="analysis-bar" hidden>
+            <b>两点测距</b
+            ><output id="distanceText" aria-live="polite"></output>
+            <label class="measure-control"><span>测量</span>
+              <select id="measureType" aria-label="测量类型">
+                <option value="direct">直线距离</option>
+                <option value="x">X 轴距离</option>
+                <option value="y">Y 轴距离</option>
+                <option value="z">Z 轴距离</option>
+              </select>
+            </label>
+            <label class="snap-control"><i data-lucide="magnet"></i><span>吸附</span>
+              <select id="snapMode" aria-label="测量吸附模式">
+                <option value="smart">智能</option>
+                <option value="surface">表面</option>
+                <option value="vertex">顶点</option>
+                <option value="edge">边线</option>
+                <option value="midpoint">中点</option>
+                <option value="center">中心</option>
+              </select>
+            </label>
+            <output id="snapStatus" class="snap-status" aria-live="polite">吸附：智能</output>
+            <button id="clearDistance">重新测量</button
+            ><button id="stopDistance">结束</button>
+          </div>
+          <div id="stage">
+            <div id="info" role="status">正在加载装配…</div>
+            <select id="orientation" aria-label="标准视角" title="切换标准视角">
+              <option value="iso">轴测视角</option>
+              <option value="front">前视 −X</option>
+              <option value="rear">后视 +X</option>
+              <option value="top">俯视 +Y</option>
+              <option value="bottom">仰视 −Y</option>
+              <option value="right">侧视 +Z</option>
+              <option value="left">侧视 −Z</option>
+              <option value="custom" disabled>自由视角</option>
+            </select>
+            <div id="tools">
+              <button
+                id="exportView"
+                title="导出当前视图 PNG"
+                aria-label="导出当前视图 PNG"
+              >
+                <i data-lucide="image-down"></i>
+              </button>
+              <button id="fitTool" title="适应窗口" aria-label="适应窗口">
+                <i data-lucide="scan"></i></button
+              ><button
+                id="zebraTool"
+                title="切换斑马纹"
+                aria-label="切换斑马纹"
+              >
+                <i data-lucide="blinds"></i></button
+              ><button
+                id="focusView"
+                title="专注看图 (F)"
+                aria-label="专注看图"
+                aria-pressed="false"
+              >
+                <i data-lucide="maximize-2"></i>
+              </button>
+            </div>
+            <small>左键旋转　右键平移　滚轮缩放</small>
+          </div>
+          <div id="stripes" hidden>
+            <label
+              >方向<input
+                id="angle"
+                type="range"
+                min="0"
+                max="180"
+                value="0"
+              /><output id="degrees">0°</output></label
+            ><label
+              >密度<input
+                id="density"
+                type="range"
+                min="2"
+                max="40"
+                value="10" /></label
+            ><label
+              >移动<input id="phase" type="range" min="0" max="100" value="0"
+            /></label>
+          </div>
+          <div id="history"></div>
+        </section>
+        <aside class="right" id="details"></aside>
+      </main>
+      <footer>
+        <span id="sync" role="status">正在连接</span><span id="mode"></span
+        ><span id="faces"></span><em></em><span>单位：毫米</span
+        ><span>AXIS三维数据中心</span><small translate="no">© 胸口睡大石</small>
+      </footer>
+    </div>
+    <div id="modelContextMenu" class="context-menu" hidden>
+      <button type="button" data-context-action="export">
+        <i data-lucide="file-output"></i><span>导出选中零件</span>
+      </button>
+      <button type="button" data-context-action="clear">
+        <i data-lucide="x"></i><span>取消选择</span>
+      </button>
+    </div>
+    <dialog>
+      <section>
+        <strong id="title"></strong><em></em><button id="closeBtn">关闭</button>
+      </section>
+      <form id="form"></form>
+    </dialog>
+    <script type="module" src="/i18n.js"></script>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

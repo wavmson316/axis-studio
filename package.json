@@ -1,0 +1,80 @@
+{
+  "name": "axis-studio",
+  "author": "胸口睡大石",
+  "version": "0.2.0",
+  "description": "AXIS三维数据中心 Windows 工作台",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "start:server": "node server.mjs",
+    "release:server": "node publish-update.mjs",
+    "start:converter": "node converter.mjs",
+    "verify": "node verify.mjs",
+    "build:win": "electron-builder --win nsis portable"
+  },
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "express": "^5.3.0",
+    "lucide": "^0.468.0",
+    "multer": "^2.5.0",
+    "occt-import-js": "^0.0.23",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "fflate": "^0.8.2",
+    "playwright-core": "^1.56.1",
+    "prettier": "^3.10.3",
+    "electron": "45.0.0",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "com.axis.studio",
+    "productName": "AXIS三维数据中心",
+    "copyright": "© 胸口睡大石",
+    "electronDist": "node_modules/electron/dist",
+    "asar": true,
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "desktop/**/*",
+      "public/**/*",
+      "server.mjs",
+      "application.mjs",
+      "seed.mjs",
+      "wire.mjs",
+      "package.json",
+      "!public/*.legacy.*",
+      {
+        "from": "node_modules/three/examples/jsm",
+        "to": "node_modules/three/examples/jsm",
+        "filter": ["**/*.js"]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "desktop/axis.ico"
+    },
+    "portable": {
+      "artifactName": "AXIS-Portable-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "artifactName": "AXIS-Setup-${version}-${arch}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "AXIS三维数据中心"
+    }
+  }
+}

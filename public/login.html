@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>登录 · AXIS三维数据中心</title>
+    <link rel="stylesheet" href="/login.css" />
+  </head>
+  <body>
+    <main class="login-shell">
+      <section class="identity">
+        <div class="mark" aria-hidden="true"><svg viewBox="0 0 40 32"><path fill="#ff982f" d="M1 30 16 2h7L8 30Z"/><path fill="#ffcc89" d="M24 4 39 30h-8L20 11Z"/><path fill="#e57824" d="m11 30 6-11h8l3 6H20l-2 5Z"/></svg></div>
+        <span class="eyebrow">AXIS三维数据中心</span>
+        <h2>让每一次造型与工程交接<br />都有明确的版本依据</h2>
+        <svg class="profile" viewBox="0 0 620 220" aria-hidden="true" fill="none" stroke="#aaa" stroke-width="1.4">
+          <defs>
+            <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#484848" stroke-width="1"/></pattern>
+            <g id="wheel">
+              <circle r="47"/><circle r="36"/><circle r="32"/><circle r="7"/>
+              <path d="M-32 0H32M0-32V32M-23-23L23 23M-23 23L23-23" stroke="#777"/>
+              <path d="M-64 0H64M0-64V64" stroke="#dedede" stroke-dasharray="7 4 2 4"/>
+            </g>
+          </defs>
+          <path fill="url(#grid)" stroke="none" d="M0 0H620V220H0Z"/>
+          <path d="M0 202H620M136 8V220M490 8V220M0 155H620" stroke="#686868"/>
+          <use href="#wheel" x="136" y="155"/><use href="#wheel" x="490" y="155"/>
+          <path d="M34 126L17 158L26 171L82 175C66 80 204 77 190 176H436C421 79 556 82 544 172L590 160L598 124L584 112L590 88M81 175H20M194 169L433 165M196 161L441 129M26 132L83 126L103 115L35 124M157 103Q377 96 549 90L579 90M539 102L587 98L565 112H527M230 92Q314 25 435 57L493 84ZM350 48L341 88M363 48L353 88M218 99L206 119L211 166M353 95L345 151M451 94L446 122M26 145L60 143L50 161H22"/>
+          <g stroke="#ffa44e"><path stroke-width="2.5" d="M25 133Q56 100 190 87C265 48 296 33 373 36S503 78 591 87"/>
+          <path d="M25 133L56 100L190 87L265 48M296 33L373 36L450 39M503 78L591 87" opacity=".65"/>
+          <g fill="#ffa44e"><circle cx="25" cy="133" r="3"/><circle cx="190" cy="87" r="3"/><circle cx="373" cy="36" r="3"/><circle cx="591" cy="87" r="3"/></g></g>
+        </svg>
+        <p>统一管理 CAS、A 面与工程数模，记录交付、采用与上下游引用。员工直接使用浏览器访问，无需在每台电脑安装软件。</p>
+        <div class="facts"><span>中心版本库</span><span>在线三维预览</span><span>交付与追溯</span></div>
+      </section>
+      <section class="card login-card">
+        <div class="card-head"><span>AXIS三维数据中心</span><button type="button" id="language"></button></div>
+        <div class="auth-tabs" role="tablist"><button type="button" id="loginTab" class="active">登录</button><button type="button" id="registerTab">邮箱注册</button></div>
+        <h1 id="heading">登录工作台</h1>
+        <p id="hint" class="hint">管理员创建的账号，或经管理员批准的注册邮箱均可登录。</p>
+        <div id="defaultAdminHint" class="default-hint" hidden><b>首次启动管理员</b><span>账号 admin · 密码 admin。首次登录后必须修改初始密码。</span></div>
+        <form id="authForm" method="post">
+          <label id="emailField" hidden>邮箱<input name="email" type="email" autocomplete="email" placeholder="name@company.com" /></label>
+          <label id="nameField" hidden>姓名<input name="name" autocomplete="name" placeholder="例如：林川" /></label>
+          <label id="deptField" hidden>部门<input name="department" autocomplete="organization" placeholder="例如：造型设计" /></label>
+          <label><span id="identityLabel">账号或邮箱</span><input name="username" autocomplete="username" placeholder="admin 或 name@company.com" /></label>
+          <label>密码<input name="password" type="password" autocomplete="current-password" required minlength="5" placeholder="至少 5 位；新密码至少 8 位" /></label>
+          <label id="confirmField" hidden>确认密码<input name="confirm" type="password" autocomplete="new-password" minlength="8" /></label>
+          <button class="primary" type="submit" id="submit" disabled>登录</button>
+          <p class="success" id="success" role="status"></p>
+          <p class="error" id="error" role="alert"></p>
+        </form>
+        <footer><span>数据由公司内网服务器统一保存 · 浏览器建议使用最新版 Edge 或 Chrome</span><small translate="no">© 胸口睡大石</small></footer>
+      </section>
+    </main>
+    <script type="module" src="/i18n.js"></script>
+    <script type="module" src="/login.js"></script>
+  </body>
+</html>

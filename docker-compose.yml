@@ -1,0 +1,19 @@
+services:
+  axis-studio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: axis-studio:latest
+    container_name: axis-studio
+    restart: unless-stopped
+    environment:
+      PORT: "5186"
+      HOST: "0.0.0.0"
+      ALLOW_ANY_HOST: "1"
+      TRIAL_DIR: "/app/data"
+      AXIS_SECURE_COOKIE: "${AXIS_SECURE_COOKIE:-0}"
+      AXIS_WORKER_TOKEN: "${AXIS_WORKER_TOKEN:-}"
+    ports:
+      - "5186:5186"
+    volumes:
+      - ./data:/app/data
