@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 
 export const hash = data => crypto.createHash("sha256").update(data).digest("hex");
 export const validVersion = v => typeof v === "string" && /^(0|[1-9]\d{0,6})(\.(0|[1-9]\d{0,6})){2}$/.test(v);
-export const allowed = name => /^(application\.mjs|seed\.mjs|wire\.mjs|package\.json|public\/[a-zA-Z0-9_-]+\.(js|css|html|woff2|ttf|txt))$/.test(name);
+export const allowed = name => /^(application\.mjs|seed\.mjs|wire\.mjs|package\.json|public\/[a-zA-Z0-9_-]+\.(js|css|html|woff2|ttf|txt)|demo\/300sl\/[a-z]+\.glb)$/.test(name);
 export const runtime = root => hash(["server.mjs","updates.mjs","package-lock.json"].map(file => hash(fs.readFileSync(path.join(root,file),"utf8").replaceAll("\r\n","\n"))).join(":"));
 function baseURL(input) {
   const url = new URL(input);
@@ -73,6 +73,7 @@ export function registerUpdates(app, context, log, restart) {
     if (JSON.parse(Buffer.from(files["package.json"],"base64")).version !== meta.version) throw Error("Version");
     const target = fs.mkdtempSync(path.join(store, `v${meta.version}-`));
     fs.mkdirSync(path.join(target,"public"));
+    fs.mkdirSync(path.join(target,"demo","300sl"), { recursive: true });
     for (const [name, text] of Object.entries(files)) {
       if (!allowed(name)) throw Error("Unexpected file");
       await fs.promises.writeFile(path.join(target,name),Buffer.from(text,"base64"),{flag:"wx"});

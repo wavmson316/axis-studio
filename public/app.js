@@ -365,7 +365,11 @@ async function sync(auto = false) {
   snaps = data.snaps;
   projects = data.projects;
   const lostProject = project && !projects.some(p => p.name === project);
-  if (!project || lostProject) project = projects.find(p => p.name === "A01 演示车型")?.name || projects[0]?.name;
+  const modelDemo = rows.find(r => r.demo === "300sl")?.project;
+  if ((!project || lostProject || project === "A01 演示车型") && modelDemo)
+    project = modelDemo;
+  else if (!project || lostProject)
+    project = projects.find(p => p.name === "A01 演示车型")?.name || projects[0]?.name;
   let previewChanged = false;
   for (const [k, r] of choice) {
     const fresh = rows.find((x) => x.id === r.id);
@@ -1020,7 +1024,7 @@ async function uploadFile(file, projectName, purpose, report = () => {}) {
   return result.upload;
 }
 function publish(r) {
-  const sourceProject = r?.project || (project === "A01 演示车型" ? "" : project || "");
+  const sourceProject = r?.project || (project === "A01 演示车型" || group().some(x => x.demo) ? "" : project || "");
   const upstreamChoices = rows.filter((x) => x.project === (r?.project || project) && x.status === "已发布" &&
     (r ? x.code !== r.code || x.type !== r.type : true) && ["CAS", "A面"].includes(x.type) &&
     !rows.some((y) => y.project === x.project && y.code === x.code && y.type === x.type && y.status === "已发布" && y.v > x.v));

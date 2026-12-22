@@ -64,8 +64,18 @@ try {
   assert.equal(changed.user.mustChangePassword, false);
 
   let catalog = await admin.json(url + "/catalog");
-  assert.equal(catalog.rows.length, 12);
-  assert.equal(new Set(catalog.rows.map((r) => r.project + r.code + r.type)).size, 9);
+  assert.equal(catalog.rows.length, 23);
+  assert.equal(catalog.rows.filter((r) => r.project === "A01 演示车型").length, 12);
+  const gullwing = catalog.rows.filter((r) => r.project === "300 SL Gullwing");
+  assert.equal(gullwing.length, 11);
+  assert(gullwing.every((r) => r.demo === "300sl" && r.status === "已发布" && r.src.label.endsWith(".glb")));
+  for (const row of gullwing) {
+    const file = fs.readFileSync(path.join(dir, "files", row.src.file));
+    assert.equal(file.toString("ascii", 0, 4), "glTF");
+    assert.equal(file.readUInt32LE(8), file.length);
+    assert.equal(sha256(file), row.src.hash);
+  }
+  assert.equal(new Set(catalog.rows.filter((r) => r.project === "A01 演示车型").map((r) => r.project + r.code + r.type)).size, 9);
   const project = "A01 演示车型";
   const createdUsers = {};
   for (const [username, name, department, role] of [
@@ -83,6 +93,7 @@ try {
   }
   for (const [username, role] of [["designer", "editor"], ["engineer", "editor"], ["reviewer", "reviewer"], ["viewer", "viewer"]]) {
     await admin.json(`${url}/api/projects/${encodeURIComponent(project)}/members`, { method: "POST", json: { userId: createdUsers[username], role } });
+    await admin.json(`${url}/api/projects/${encodeURIComponent("300 SL Gullwing")}/members`, { method: "POST", json: { userId: createdUsers[username], role } });
   }
   const login = async (username) => {
     const client = new Client();
@@ -256,15 +267,35 @@ try {
   await page.waitForURL(/\/$/);
   await page.waitForSelector("#list .row");
   await page.waitForSelector("#annotationHook .right-section");
+  assert.equal(await page.locator("#projects").inputValue(), "300 SL Gullwing");
+  const materialCheck = await page.evaluate(async () => {
+    const rows = (await (await fetch("/catalog")).json()).rows.filter((r) => r.demo === "300sl");
+    const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
+    const loader = new GLTFLoader();
+    const meshes = [];
+    for (const row of rows) {
+      const response = await fetch(`/file/${row.id}/view?preview=1`);
+      if (!response.ok) throw Error("Demo GLB preview unavailable");
+      const model = await loader.parseAsync(await response.arrayBuffer(), "");
+      model.scene.traverse((o) => {
+        if (o.isMesh) meshes.push({ name: o.material?.name, map: !!o.material?.map });
+      });
+    }
+    return { rows: rows.length, meshes: meshes.length, textured: meshes.filter((x) => x.map).length };
+  });
+  assert.equal(materialCheck.rows, 11);
+  assert(materialCheck.meshes >= 11 && materialCheck.textured >= 3, JSON.stringify(materialCheck));
   assert.equal(await page.innerText("#accountName"), "系统管理员");
   await page.click("#language");
   await page.reload();
   await page.waitForSelector("#list .row");
+  await page.selectOption("#projects", { label: "A01 演示车型" });
+  await page.waitForFunction(() => document.querySelector("#projects")?.value === "A01 演示车型");
   assert.equal(await page.getAttribute("html", "lang"), "en");
   await page.click('[data-filter="工程"]');
   assert.equal(await page.innerText("#tabs .active"), "Engineering");
   await page.click('[data-filter="全部"]');
-  await page.waitForSelector("#annotationHook .right-section");
+  await page.waitForFunction(() => document.querySelector("#projects")?.value === "A01 演示车型");
   await page.screenshot({ path: ".taste-skill/team-en.png" });
   await page.click("#publish");
   await page.selectOption("select[name=type]", {label:"Engineering"});
@@ -382,7 +413,9 @@ try {
   await page.waitForSelector(`[data-admin-review="${wireRevision.id}"]`, {state:"detached"});
   assert((await viewer.json(url+"/catalog")).rows.some(r=>r.id===wireRevision.id));
   await page.click("#closeBtn");
-  await page.locator(".tree-branch-toggle", {hasText:"底盘与车轮"}).click();
+  await page.selectOption("#projects", { label: "A01 演示车型" });
+  await page.click("#expandTree");
+  await page.locator(`.part-link[data-id="${nextCAS.id}"]`).click();
   await page.locator(".part-link", {hasText:"A01-002"}).click({modifiers:["Shift"]});
   const downloaded = page.waitForEvent("download");
   await page.click("#exportSelected");
@@ -390,7 +423,7 @@ try {
   assert.equal(glb.toString("ascii",0,4),"glTF");
   const gltf = JSON.parse(glb.toString("utf8",20,20+glb.readUInt32LE(12)));
   assert.equal(gltf.nodes.filter(n=>n.extras?.revisionId).length,2);
-  assert(gltf.nodes.some(n=>n.extras?.revisionId===newCAS.id));
+  assert(gltf.nodes.some(n=>n.extras?.revisionId===nextCAS.id));
   await page.locator(".part-link", {hasText:"A01-002"}).click({modifiers:["Control"]});
   assert.equal(await page.locator("#list .row.active").count(),1);
 

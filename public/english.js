@@ -58,7 +58,7 @@ export const english = {
   "载入最新提交，包括未发布版本": "Load latest revisions, including unreleased ones", 只装配每个零件最近的已发布版本: "Load latest released revisions only",
   属性与文件: "Properties & files", 整车视图: "Show all", 选择零件: "Select", 隔离: "Isolate", 隐藏: "Hide", 适应窗口: "Fit", 网格: "Grid", 切换视口网格: "Toggle viewport grid", 结构线: "Edges", "显示结构线 (E)": "Show edges (E)", 结构线已显示: "Edges shown", 结构线已隐藏: "Edges hidden",
   剖切: "Section", "剖切 (S)": "Section (S)", 斑马线: "Zebra", 测量: "Measure", 显示: "Display", 显示模式: "Shading",
-  原始着色: "Original", 素模: "Clay", 三角线框: "Wireframe", 半透明: "Ghost", 表面法线: "Normals", 斑马纹: "Zebra",
+  材质渲染: "Material", 素模: "Clay", 三角线框: "Wireframe", 半透明: "Ghost", 表面法线: "Normals", 斑马纹: "Zebra",
   精度: "Quality", 快速: "Fast", 标准: "Standard", 精细: "Fine", 剖切法向: "Section normal", 随视角: "View", 让剖面平行于当前屏幕: "Align plane to view",
   "沿 X 轴剖切（YZ 平面）": "Cut along X (YZ plane)", "沿 Y 轴剖切（XZ 平面）": "Cut along Y (XZ plane)", "沿 Z 轴剖切（XY 平面）": "Cut along Z (XY plane)",
   平移: "Move", 旋转: "Rotate", 应用: "Apply", 归零: "Reset", 反向: "Flip", 居中: "Center", 操作轴: "Gizmo", 交线: "Outline", 法向: "Normal",

@@ -11,6 +11,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 COPY public ./public
+COPY demo/300sl ./demo/300sl
 COPY server.mjs application.mjs updates.mjs update-public.pem seed.mjs wire.mjs ./
 
 RUN mkdir -p /app/data

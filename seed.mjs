@@ -2,6 +2,41 @@ import * as T from "three";
 import { OBJExporter } from "three/addons/exporters/OBJExporter.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import fs from "node:fs";
+import path from "node:path";
+import { createHash } from "node:crypto";
+
+const gullwingParts = [
+  ["body", "车身外覆盖件", "车身外饰"],
+  ["chrome", "镀铬饰件", "车身外饰"],
+  ["glass", "车窗及灯罩", "车身外饰"],
+  ["grille", "前格栅", "车身外饰"],
+  ["inserts", "黑色饰板", "车身外饰"],
+  ["seals", "密封条", "车身外饰"],
+  ["wheels", "车轮总成", "底盘与车轮"],
+  ["chassis", "底盘", "底盘与车轮"],
+  ["interior", "座舱内饰", "内饰与仪表"],
+  ["gauges", "仪表盘", "内饰与仪表"],
+  ["details", "仪表饰件", "内饰与仪表"],
+];
+
+export function gullwing(installation, filesDir) {
+  const folder = path.join(installation, "demo", "300sl");
+  // An older installation may receive the application update without the bundled assets.
+  if (!fs.existsSync(folder)) return [];
+  return gullwingParts.map(([part, name, system], i) => {
+    const data = fs.readFileSync(path.join(folder, `${part}.glb`));
+    const hash = createHash("sha256").update(data).digest("hex");
+    const target = path.join(filesDir, hash);
+    if (!fs.existsSync(target)) fs.writeFileSync(target, data, { flag: "wx" });
+    return {
+      project: "300 SL Gullwing", demo: "300sl", code: `SL-${String(i+1).padStart(3, "0")}`,
+      name, system, type: system === "底盘与车轮" ? "工程" : "CAS", v: 1,
+      author: "Nic Cheung", time: new Date(), variant: "通用",
+      note: "300 SL · CC BY 4.0 · 按材质拆分的展示模型，非工程尺寸",
+      src: { file: hash, hash, label: `300sl-${part}.glb`, size: data.length },
+    };
+  });
+}
 export function seed(dir, save) {
   let g = new T.Group(),
     i = 0;

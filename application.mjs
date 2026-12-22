@@ -6,7 +6,7 @@ import os from "node:os";
 import crypto from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { DatabaseSync } from "node:sqlite";
-import { seed } from "./seed.mjs";
+import { seed, gullwing } from "./seed.mjs";
 import { convert } from "./wire.mjs";
 import { parentPort, workerData } from "node:worker_threads";
 
@@ -98,7 +98,19 @@ const add = (table, doc) => {
   if (table === "uploads") return db.prepare("INSERT INTO uploads(id,doc) VALUES (?,?)").run(doc.id, JSON.stringify(doc));
   return db.prepare(`INSERT INTO ${table}(doc) VALUES (?)`).run(JSON.stringify(doc));
 };
-if (!all("revisions").length) seed(dir, (r) => add("revisions", r));
+const initialRows = all("revisions");
+const classicDemo = initialRows.some(r => r.project === "A01 演示车型" && r.src?.file === "A01-001.obj");
+if (!initialRows.length || (classicDemo && !initialRows.some(r => r.project === "300 SL Gullwing"))) {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    if (!initialRows.length) seed(dir, (r) => add("revisions", r));
+    for (const part of gullwing(installation, filesDir)) add("revisions", part);
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+}
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString("hex");

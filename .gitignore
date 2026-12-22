@@ -40,4 +40,5 @@ backups/
 *.obj
 *.stl
 *.glb
+!demo/300sl/*.glb
 *.gltf

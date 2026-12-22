@@ -22,6 +22,10 @@ if (version === "--init") {
   for (const name of ["application.mjs","seed.mjs","wire.mjs", ...fs.readdirSync(path.join(root,"public")).map(f => "public/"+f)]) {
     if (allowed(name)) files[name] = fs.readFileSync(path.join(root,name)).toString("base64");
   }
+  for (const name of fs.readdirSync(path.join(root,"demo","300sl"))) {
+    const relative = `demo/300sl/${name}`;
+    if (allowed(relative)) files[relative] = fs.readFileSync(path.join(root,relative)).toString("base64");
+  }
   const pkg = JSON.parse(fs.readFileSync(path.join(root,"package.json")));
   files["package.json"] = Buffer.from(JSON.stringify({...pkg, version})).toString("base64");
   const bundle = gzipSync(JSON.stringify(files),{level: 3});

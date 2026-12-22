@@ -3,12 +3,16 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { inspection } from "./inspection.js";
 const scene = new T.Scene(),
   root = new T.Group(),
   cam = new T.PerspectiveCamera(29, 1, 1, 1e6),
   el = document.querySelector("#stage"),
   renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+renderer.outputColorSpace = T.SRGBColorSpace;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
 el.append(renderer.domElement);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const gridGroup = new T.Group();
@@ -198,6 +202,11 @@ orbit.addEventListener("change", () => {
 const sun = new T.DirectionalLight(0xffffff, 2.3);
 sun.position.set(-3, 7, 4);
 scene.add(root, sun, new T.HemisphereLight(0xfaffff, 0xc4d1de, 1.85));
+const environment = new RoomEnvironment();
+const environmentGenerator = new T.PMREMGenerator(renderer);
+scene.environment = environmentGenerator.fromScene(environment, 0.05).texture;
+environment.dispose();
+environmentGenerator.dispose();
 const noteScene = new T.Scene(), noteGroup = new T.Group();
 noteScene.add(noteGroup);
 // CAD-style structural edges live in the main scene so depth testing and
@@ -768,7 +777,7 @@ async function parse(r, level) {
     }
   }
   obj.traverse((o) => {
-    if (o.isMesh) o.material = r.compareColor !== undefined
+    if (o.isMesh && r.demo !== "300sl") o.material = r.compareColor !== undefined
       ? new T.MeshStandardMaterial({ color: r.compareColor, side: T.DoubleSide, roughness: 0.4,
           transparent: r.compareOpacity < 1, opacity: r.compareOpacity, depthWrite: r.compareOpacity >= 1 })
       : new T.MeshStandardMaterial({ color: (r.project === "A01 演示车型" && colors[o.name]) || 0x789bb6,

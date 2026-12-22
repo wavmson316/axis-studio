@@ -17,7 +17,7 @@ const env = {...process.env, HOST:"127.0.0.1",PORT:"0",TRIAL_DIR:path.join(root,
 const run = (...args) => execFileSync(process.execPath,args,{cwd:root,env});
 let server, feed, browser;
 try {
-  for (const name of ["package.json","package-lock.json","server.mjs","application.mjs","seed.mjs","wire.mjs","updates.mjs","publish-update.mjs","public"]) {
+  for (const name of ["package.json","package-lock.json","server.mjs","application.mjs","seed.mjs","wire.mjs","updates.mjs","publish-update.mjs","public","demo"]) {
     fs.cpSync(path.join(import.meta.dirname,name),path.join(root,name),{recursive:true});
   }
   fs.symlinkSync(path.join(import.meta.dirname,"node_modules"),path.join(root,"node_modules"),"junction");
@@ -79,7 +79,7 @@ try {
   assert(installed.backup);
   await page.reload();
   await page.waitForSelector("#list .row");
-  await page.waitForFunction(()=>document.querySelector("#info").textContent.includes("已显示 9 / 9"),null,{timeout:10000});
+  await page.waitForFunction(()=>document.querySelector("#info").textContent.includes("已显示 11 / 11"),null,{timeout:10000});
   assert.equal((await (await api.get(url+"/catalog")).json()).rows.length,parts);
   fs.writeFileSync(path.join(root,"application.mjs"),'throw Error("intentional startup failure");');
   build("0.2.2");
